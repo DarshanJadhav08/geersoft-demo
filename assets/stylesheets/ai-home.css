@@ -2316,13 +2316,27 @@ body[data-mode="light"] .hero-robot-backdrop {
   width: 100vw;
   height: 100vh;
   pointer-events: none;
-  z-index: 0;
-  opacity: 0.65;
+  z-index: 2;
+  opacity: 0.85;
+  mix-blend-mode: screen;
+}
+
+body[data-mode="light"] #global-network-canvas,
+body[data-mode="light"] #hero-network-canvas {
+  mix-blend-mode: normal;
+  opacity: 0.68;
+}
+
+.hero-content,
+section > .container-xl,
+section > .container,
+footer > .container-xl,
+footer > .container {
+  position: relative;
+  z-index: 3;
 }
 
 .hero-content {
-  position: relative;
-  z-index: 2;
   width: 100%;
 }
 

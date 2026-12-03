@@ -1514,6 +1514,7 @@ $modalSubtitle   = $quoteModalSubtitle ?? 'Tell us about your requirements and r
        ========================================================================= -->
   <script src="<?php echo $siteUrl; ?>/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
   <script src="<?php echo $siteUrl; ?>/assets/javascripts/ai-home.js?v=<?php echo time(); ?>"></script>
+  <script src="<?php echo $siteUrl; ?>/assets/javascripts/quantum-cursor.js?v=<?php echo time(); ?>"></script>
 
   <!-- Shared FAQ Accordion Toggle Script -->
   <script>

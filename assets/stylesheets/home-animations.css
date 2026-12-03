@@ -1,0 +1,514 @@
+/* ==========================================================================
+   GeerSoft IT Solutions — Enterprise Homepage Animations & Micro-Interactions
+   Scoped strictly to body.is-home-page (index.php)
+   Design principles:
+   - GPU-composited properties only (transform, opacity) for 60fps & zero CLS
+   - Progressive enhancement: elements are visible unless .gs-anim-ready is active
+   - Full Light & Dark mode + 4 dynamic theme palette support
+   - Strict prefers-reduced-motion accessibility compliance
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Subtle Top Scroll Progress Hairline (Homepage Only)
+   -------------------------------------------------------------------------- */
+body.is-home-page .gs-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2.5px;
+  z-index: 1070;
+  pointer-events: none;
+  background: transparent;
+}
+
+body.is-home-page .gs-scroll-progress-bar {
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--electric-blue, #3b82f6), var(--neon-cyan, #38bdf8), var(--ai-violet, #6366f1));
+  box-shadow: 0 0 10px var(--btn-glow, rgba(56, 189, 248, 0.45));
+  will-change: transform;
+}
+
+/* --------------------------------------------------------------------------
+   2. Hero Entrance Choreography (Above-the-Fold Immediate Stagger)
+   -------------------------------------------------------------------------- */
+@keyframes gsHeroFadeUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes gsHeroVisualIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+html.gs-anim-ready body.is-home-page .hero-text-col .hero-badge {
+  animation: gsHeroFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
+}
+
+html.gs-anim-ready body.is-home-page .hero-text-col .hero-title-main {
+  animation: gsHeroFadeUp 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
+}
+
+html.gs-anim-ready body.is-home-page .hero-text-col .hero-title-sub {
+  animation: gsHeroFadeUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.23s both;
+}
+
+html.gs-anim-ready body.is-home-page .hero-text-col .hero-subtitle {
+  animation: gsHeroFadeUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.32s both;
+}
+
+html.gs-anim-ready body.is-home-page .hero-text-col .hero-cta-group {
+  animation: gsHeroFadeUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.40s both;
+}
+
+html.gs-anim-ready body.is-home-page .hero-text-col .hero-features-bar .col-sm-4:nth-child(1) .hero-feature-pill {
+  animation: gsHeroFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.48s both;
+}
+
+html.gs-anim-ready body.is-home-page .hero-text-col .hero-features-bar .col-sm-4:nth-child(2) .hero-feature-pill {
+  animation: gsHeroFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.56s both;
+}
+
+html.gs-anim-ready body.is-home-page .hero-text-col .hero-features-bar .col-sm-4:nth-child(3) .hero-feature-pill {
+  animation: gsHeroFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.64s both;
+}
+
+html.gs-anim-ready body.is-home-page .hero-visual-col .hero-hud-stage {
+  animation: gsHeroVisualIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both;
+}
+
+/* Subtle telemetry sheen across the Hero HUD bottom banner */
+body.is-home-page .hero-demofit-bottom-banner {
+  overflow: hidden;
+}
+
+body.is-home-page .hero-demofit-bottom-banner::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+  transform: skewX(-20deg);
+  pointer-events: none;
+  animation: gsBannerSheen 6.5s ease-in-out infinite;
+}
+
+@keyframes gsBannerSheen {
+  0%, 65% {
+    left: -120%;
+  }
+  100% {
+    left: 160%;
+  }
+}
+
+/* Smooth pointer parallax wrapper inside Hero visual */
+body.is-home-page .hero-seamless-stage {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* --------------------------------------------------------------------------
+   3. Scroll-Triggered Reveal System (Safe, Staggered, GPU-Accelerated)
+   -------------------------------------------------------------------------- */
+html.gs-anim-ready body.is-home-page .gs-reveal {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  transition:
+    opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1) var(--gs-delay, 0ms),
+    transform 0.72s cubic-bezier(0.16, 1, 0.3, 1) var(--gs-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+html.gs-anim-ready body.is-home-page .gs-reveal.gs-reveal-left {
+  transform: translate3d(-28px, 0, 0);
+}
+
+html.gs-anim-ready body.is-home-page .gs-reveal.gs-reveal-right {
+  transform: translate3d(28px, 0, 0);
+}
+
+html.gs-anim-ready body.is-home-page .gs-reveal.gs-reveal-scale {
+  transform: translate3d(0, 18px, 0) scale(0.96);
+}
+
+html.gs-anim-ready body.is-home-page .gs-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  will-change: auto;
+}
+
+/* --------------------------------------------------------------------------
+   4. Enterprise Cursor-Tracked Radial Spotlight Glow (Linear / Vercel Style)
+   Uses ::after so .glass-card::before border mask stays 100% intact
+   -------------------------------------------------------------------------- */
+body.is-home-page .gs-spotlight {
+  position: relative;
+  overflow: hidden;
+}
+
+body.is-home-page .gs-spotlight::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    360px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(56, 189, 248, 0.14),
+    rgba(37, 99, 235, 0.05) 45%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+body.is-home-page .gs-spotlight:hover::after {
+  opacity: 1;
+}
+
+/* Light-mode calibrated spotlight */
+body.is-home-page[data-mode="light"] .gs-spotlight::after {
+  background: radial-gradient(
+    340px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(37, 99, 235, 0.08),
+    rgba(56, 189, 248, 0.03) 45%,
+    transparent 70%
+  );
+}
+
+/* --------------------------------------------------------------------------
+   5. Tactile Light-Sweep Micro-Interaction on Primary CTAs
+   -------------------------------------------------------------------------- */
+body.is-home-page .btn-ai-primary,
+body.is-home-page .btn-cta-quote,
+body.is-home-page .btn-copilot-run {
+  position: relative;
+  overflow: hidden;
+}
+
+body.is-home-page .btn-ai-primary::after,
+body.is-home-page .btn-cta-quote::after,
+body.is-home-page .btn-copilot-run::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: -90%;
+  width: 50%;
+  height: 140%;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.26) 50%,
+    transparent 100%
+  );
+  transform: skewX(-22deg);
+  pointer-events: none;
+  transition: left 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body.is-home-page .btn-ai-primary:hover::after,
+body.is-home-page .btn-cta-quote:hover::after,
+body.is-home-page .btn-copilot-run:hover::after {
+  left: 145%;
+}
+
+body.is-home-page .btn-ai-primary:active,
+body.is-home-page .btn-ai-secondary:active,
+body.is-home-page .btn-cta-quote:active,
+body.is-home-page .btn-cta-wa:active {
+  transform: translateY(0) scale(0.98) !important;
+}
+
+/* --------------------------------------------------------------------------
+   6. Section-Specific Enterprise Polish & Live Telemetry Effects
+   -------------------------------------------------------------------------- */
+
+/* Trust Metrics: Top accent glow bar on hover */
+body.is-home-page .trust-metric-card {
+  position: relative;
+  overflow: hidden;
+}
+
+body.is-home-page .trust-metric-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 20%;
+  right: 20%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--neon-cyan, #38bdf8), transparent);
+  opacity: 0;
+  transform: scaleX(0.4);
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body.is-home-page .trust-metric-card:hover::before {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+/* Expertise & SLA pills micro-lift */
+body.is-home-page .expertise-pill {
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), background 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+body.is-home-page .expertise-pill:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28), 0 0 16px var(--btn-glow, rgba(37, 99, 235, 0.22));
+}
+
+/* Automation Pillars: Icon micro-pop */
+body.is-home-page .automation-pillar-icon {
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease;
+}
+
+body.is-home-page .automation-pillar:hover .automation-pillar-icon {
+  transform: scale(1.08) translateY(-2px);
+  box-shadow: 0 8px 20px var(--btn-glow, rgba(56, 189, 248, 0.25));
+}
+
+/* AI Neural Core Image subtle zoom on hover */
+body.is-home-page #ai-automation img[src*="ai-automation-core"] {
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease;
+}
+
+body.is-home-page #ai-automation .rounded-4:hover img[src*="ai-automation-core"] {
+  transform: scale(1.035);
+}
+
+/* Workflow Simulator: Live Data-Packet Connector & Orchestrator Aura */
+body.is-home-page .workflow-connector {
+  position: relative;
+  min-width: 48px;
+}
+
+body.is-home-page .workflow-connector::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 10px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--neon-cyan, #38bdf8);
+  box-shadow: 0 0 10px var(--neon-cyan, #38bdf8);
+  transform: translateY(-50%);
+  opacity: 0;
+  animation: gsPacketFlow 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+body.is-home-page .workflow-connector:nth-of-type(4)::before {
+  animation-delay: 1.1s;
+}
+
+@keyframes gsPacketFlow {
+  0% {
+    left: -6px;
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    left: calc(100% - 4px);
+    opacity: 0;
+  }
+}
+
+body.is-home-page .workflow-center-core {
+  animation: gsCorePulse 4.5s ease-in-out infinite;
+}
+
+@keyframes gsCorePulse {
+  0%, 100% {
+    box-shadow: 0 0 24px var(--btn-glow, rgba(37, 99, 235, 0.35));
+  }
+  50% {
+    box-shadow: 0 0 42px var(--btn-glow, rgba(56, 189, 248, 0.55));
+  }
+}
+
+/* Portfolio & Tech Stack: Crisp filter entrance animation */
+@keyframes gsFilterPopIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+body.is-home-page .gs-filter-pop {
+  animation: gsFilterPopIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Engineering Lifecycle: Animated track energy beam */
+body.is-home-page .process-track {
+  overflow: hidden;
+}
+
+body.is-home-page .process-track::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -30%;
+  width: 30%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, #ffffff, var(--neon-cyan, #38bdf8), transparent);
+  animation: gsTrackPulse 3.8s linear infinite;
+}
+
+@keyframes gsTrackPulse {
+  0% {
+    left: -30%;
+  }
+  100% {
+    left: 110%;
+  }
+}
+
+/* Dynamic Content Updates (Lifecycle Deliverables, Sprint Terminal, Estimator) */
+@keyframes gsLineSlideIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(-10px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+body.is-home-page .gs-line-animate {
+  animation: gsLineSlideIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Blinking Terminal Cursor on last line of Sprint Terminal */
+body.is-home-page #sprintTerminalLogs > div:last-child::after {
+  content: ' ▋';
+  color: var(--neon-cyan, #38bdf8);
+  animation: blink-dot 1.1s steps(2, start) infinite;
+}
+
+/* Estimator Value Update Highlight Pulse */
+@keyframes gsValueFlash {
+  0% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  35% {
+    transform: scale(1.03);
+    filter: brightness(1.3);
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+body.is-home-page .gs-value-updated {
+  animation: gsValueFlash 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Audit Score Pill gentle pulse */
+body.is-home-page .audit-score-pill {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+body.is-home-page .audit-card:hover .audit-score-pill {
+  transform: scale(1.04);
+}
+
+/* Why Us & Standards Icon Micro-Interactions */
+body.is-home-page .why-icon-box,
+body.is-home-page .standard-check-icon,
+body.is-home-page .sla-badge-icon {
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease;
+}
+
+body.is-home-page .why-card:hover .why-icon-box,
+body.is-home-page .standard-item-row:hover .standard-check-icon,
+body.is-home-page .sla-badge-box:hover .sla-badge-icon {
+  transform: scale(1.1) rotate(-3deg);
+  box-shadow: 0 6px 18px var(--btn-glow, rgba(56, 189, 248, 0.25));
+}
+
+body.is-home-page .standard-item-row {
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body.is-home-page .standard-item-row:hover {
+  transform: translateX(4px);
+}
+
+/* Final CTA Ambient Glow Breathing */
+body.is-home-page .final-cta-card::before {
+  animation: gsCtaAmbient 7s ease-in-out infinite alternate;
+}
+
+@keyframes gsCtaAmbient {
+  0% {
+    opacity: 0.7;
+    transform: translateX(-50%) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.08);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   7. Strict Accessibility: Reduced Motion Override
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html.gs-anim-ready body.is-home-page .gs-reveal,
+  html.gs-anim-ready body.is-home-page .hero-text-col .hero-badge,
+  html.gs-anim-ready body.is-home-page .hero-text-col .hero-title-main,
+  html.gs-anim-ready body.is-home-page .hero-text-col .hero-title-sub,
+  html.gs-anim-ready body.is-home-page .hero-text-col .hero-subtitle,
+  html.gs-anim-ready body.is-home-page .hero-text-col .hero-cta-group,
+  html.gs-anim-ready body.is-home-page .hero-text-col .hero-features-bar .hero-feature-pill,
+  html.gs-anim-ready body.is-home-page .hero-visual-col .hero-hud-stage {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  body.is-home-page .gs-scroll-progress,
+  body.is-home-page .gs-spotlight::after,
+  body.is-home-page .workflow-connector::before,
+  body.is-home-page .process-track::after,
+  body.is-home-page .hero-demofit-bottom-banner::after {
+    display: none !important;
+  }
+
+  body.is-home-page .workflow-center-core,
+  body.is-home-page .final-cta-card::before {
+    animation: none !important;
+  }
+}
