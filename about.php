@@ -56,7 +56,7 @@ include "include/header.php";
             </div>
             <div class="metric-item">
               <div class="metric-val">Mumbai</div>
-              <div class="metric-lbl">Headquarters & Global Reach</div>
+              <div class="metric-lbl">Headquarters & Global Reachs</div>
             </div>
           </div>
         </div>
