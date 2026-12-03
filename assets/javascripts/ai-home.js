@@ -173,138 +173,365 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   // =========================================================================
-  // 3. Living Interactive Ambient Network Canvas (Global Across All Pages)
+  // 3. Global Interactive Quantum Atom & Constellation Network (All Pages)
   // =========================================================================
   const canvas = document.getElementById('global-network-canvas') || document.getElementById('hero-network-canvas');
   if (canvas) {
     const ctx = canvas.getContext('2d');
     let width = 0;
     let height = 0;
+    let dpr = 1;
 
     function resizeCanvas() {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
     }
     resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
-    window.addEventListener('load', resizeCanvas);
+    window.addEventListener('resize', resizeCanvas, { passive: true });
+    window.addEventListener('load', resizeCanvas, { passive: true });
+
+    const isMobileViewport = window.innerWidth < 768;
+    const baseParticleCount = isMobileViewport ? 42 : 82;
+    const maxParticles = isMobileViewport ? 56 : 110;
+    const atomCount = isMobileViewport ? 3 : 6;
+    const maxDistance = isMobileViewport ? 110 : 155;
+    const atomConnectDist = isMobileViewport ? 135 : 185;
 
     let particles = [];
-    const particleCount = window.innerWidth < 768 ? 35 : 75;
-    const maxDistance = window.innerWidth < 768 ? 95 : 145;
-
-    let mouse = { x: null, y: null, radius: 140 };
+    let microAtoms = [];
+    let mouse = { x: null, y: null, radius: isMobileViewport ? 120 : 185 };
 
     window.addEventListener('mousemove', function (e) {
       mouse.x = e.clientX;
       mouse.y = e.clientY;
-    });
+    }, { passive: true });
 
     window.addEventListener('mouseleave', function () {
       mouse.x = null;
       mouse.y = null;
-    });
+    }, { passive: true });
+
+    // Helper: Gently dim particles over the Hero robot focal region on homepage top
+    function getRobotZoneFactor(x, y) {
+      if (!document.body.classList.contains('is-home-page')) return 1;
+      if (width < 992 || (window.scrollY || window.pageYOffset) > 420) return 1;
+      if (x > width * 0.54 && x < width * 0.98 && y > 60 && y < height * 0.88) {
+        return 0.16;
+      }
+      return 1;
+    }
+
+    function getPaletteColors() {
+      const curTheme = THEMES[activeThemeIndex] || THEMES[0];
+      const isLight = currentMode === 'light';
+      return {
+        c1: isLight ? curTheme.pLight1 : curTheme.p1,
+        c2: isLight ? curTheme.pLight2 : curTheme.p2,
+        accent: curTheme.accent,
+        strokeBase: isLight ? curTheme.strokeLight : curTheme.stroke,
+        isLight: isLight
+      };
+    }
 
     class Particle {
-      constructor() {
-        this.x = Math.random() * (width || window.innerWidth);
-        this.y = Math.random() * (height || 600);
-        this.vx = (Math.random() - 0.5) * 0.65;
-        this.vy = (Math.random() - 0.5) * 0.65;
-        this.radius = Math.random() * 2 + 1.2;
-        this.isSecondary = Math.random() > 0.45;
+      constructor(x, y, vx, vy, ephemeral) {
+        this.x = x !== undefined ? x : Math.random() * (width || window.innerWidth);
+        this.y = y !== undefined ? y : Math.random() * (height || 600);
+        this.vx = vx !== undefined ? vx : (Math.random() - 0.5) * 0.68;
+        this.vy = vy !== undefined ? vy : (Math.random() - 0.5) * 0.68;
+        this.baseRadius = Math.random() * 1.7 + 0.95;
+        this.phase = Math.random() * Math.PI * 2;
+        this.isSecondary = Math.random() > 0.42;
+        this.ephemeral = !!ephemeral;
+        this.life = ephemeral ? 1.0 : 1;
+      }
+
+      update(timeSec) {
+        this.x += this.vx;
+        this.y += this.vy;
+
+        if (this.ephemeral) {
+          this.vx *= 0.992;
+          this.vy *= 0.992;
+          this.life -= 0.0045;
+        }
+
+        if (this.x < 0) { this.x = 0; this.vx *= -1; }
+        else if (this.x > width) { this.x = width; this.vx *= -1; }
+        if (this.y < 0) { this.y = 0; this.vy *= -1; }
+        else if (this.y > height) { this.y = height; this.vy *= -1; }
+
+        // Smooth tsParticles-like gentle magnetic drift toward mouse
+        if (mouse.x !== null && mouse.y !== null) {
+          const dx = mouse.x - this.x;
+          const dy = mouse.y - this.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 18 && dist < mouse.radius) {
+            const pull = (1 - dist / mouse.radius) * 0.018;
+            this.x += dx * pull;
+            this.y += dy * pull;
+          }
+        }
+
+        this.currentRadius = this.baseRadius * (0.85 + 0.25 * Math.sin(timeSec * 2.2 + this.phase));
+      }
+
+      draw(palette) {
+        const zoneFade = getRobotZoneFactor(this.x, this.y);
+        const alpha = Math.max(0, Math.min(1, this.life)) * zoneFade * (palette.isLight ? 0.72 : 0.88);
+        if (alpha <= 0.02) return;
+
+        const color = this.isSecondary ? palette.c1 : palette.c2;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // Subtle soft outer glow halo for larger nodes
+        if (this.baseRadius > 1.75) {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.currentRadius * 2.7, 0, Math.PI * 2);
+          ctx.fillStyle = `${palette.strokeBase}${palette.isLight ? 0.14 : 0.22})`;
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.currentRadius, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // Floating Quantum Micro-Atom Node (Nucleus + Intersecting Elliptical Electron Orbits)
+    class MicroAtom {
+      constructor(idx) {
+        const cols = 3;
+        const row = Math.floor(idx / cols);
+        const col = idx % cols;
+        this.x = ((col + 0.2 + Math.random() * 0.6) / cols) * (width || 1200);
+        this.y = ((row + 0.2 + Math.random() * 0.6) / 2) * (height || 700);
+        this.vx = (Math.random() - 0.5) * 0.34;
+        this.vy = (Math.random() - 0.5) * 0.34;
+        this.rx = 16 + (idx % 3) * 4;
+        this.ry = 6 + (idx % 2) * 2;
+        this.baseAngle = (idx * Math.PI) / 5;
+        this.rotSpeed = (idx % 2 === 0 ? 1 : -1) * 0.18;
+        this.orbitCount = 3;
+        this.electronSpeed = 1.9 + (idx % 3) * 0.35;
+        this.phase = idx * 1.4;
       }
 
       update() {
         this.x += this.vx;
         this.y += this.vy;
 
-        if (this.x < 0 || this.x > width) this.vx *= -1;
-        if (this.y < 0 || this.y > height) this.vy *= -1;
-
-        // Subtle gentle drift toward mouse cursor when nearby
-        if (mouse.x !== null && mouse.y !== null) {
-          const dx = mouse.x - this.x;
-          const dy = mouse.y - this.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < mouse.radius) {
-            const angle = Math.atan2(dy, dx);
-            this.x -= Math.cos(angle) * 0.8;
-            this.y -= Math.sin(angle) * 0.8;
-          }
-        }
+        const pad = 30;
+        if (this.x < pad) { this.x = pad; this.vx *= -1; }
+        else if (this.x > width - pad) { this.x = width - pad; this.vx *= -1; }
+        if (this.y < pad) { this.y = pad; this.vy *= -1; }
+        else if (this.y > height - pad) { this.y = height - pad; this.vy *= -1; }
       }
 
-      draw() {
-        const curTheme = THEMES[activeThemeIndex] || THEMES[0];
-        let color = this.isSecondary ? curTheme.p1 : curTheme.p2;
-        if (currentMode === 'light') {
-          color = this.isSecondary ? curTheme.pLight1 : curTheme.pLight2;
-        }
+      draw(timeSec, palette) {
+        const zoneFade = getRobotZoneFactor(this.x, this.y);
+        if (zoneFade < 0.3) return; // Keep robot hero backdrop clean
+
+        const masterAlpha = palette.isLight ? 0.58 : 0.72;
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.globalAlpha = masterAlpha * zoneFade;
+
+        // Soft Nucleus Halo
+        const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, this.rx * 0.75);
+        halo.addColorStop(0, palette.c1);
+        halo.addColorStop(0.35, `${palette.strokeBase}0.28)`);
+        halo.addColorStop(1, `${palette.strokeBase}0)`);
         ctx.beginPath();
-        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-        ctx.fillStyle = color;
-        ctx.shadowBlur = currentMode === 'light' ? 4 : 10;
-        ctx.shadowColor = color;
+        ctx.arc(0, 0, this.rx * 0.75, 0, Math.PI * 2);
+        ctx.fillStyle = halo;
         ctx.fill();
-        ctx.shadowBlur = 0;
+
+        // Nucleus Core
+        ctx.beginPath();
+        ctx.arc(0, 0, 2.6, 0, Math.PI * 2);
+        ctx.fillStyle = palette.isLight ? palette.c2 : '#ffffff';
+        ctx.fill();
+
+        // 3 Tilted Elliptical Orbits + Orbiting Electrons
+        const spin = this.baseAngle + timeSec * this.rotSpeed;
+        for (let k = 0; k < this.orbitCount; k++) {
+          const orbitAngle = spin + (k * Math.PI) / this.orbitCount;
+          ctx.save();
+          ctx.rotate(orbitAngle);
+
+          // Elliptical Orbital Track
+          ctx.beginPath();
+          ctx.ellipse(0, 0, this.rx, this.ry, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = `${palette.strokeBase}${palette.isLight ? 0.32 : 0.38})`;
+          ctx.lineWidth = 0.85;
+          ctx.stroke();
+
+          // Orbiting Electron on Perimeter
+          const dir = k % 2 === 0 ? 1 : -1;
+          const elecTheta = this.phase + k * 2.1 + timeSec * this.electronSpeed * dir;
+          const ex = Math.cos(elecTheta) * this.rx;
+          const ey = Math.sin(elecTheta) * this.ry;
+
+          // Electron Trail Arc
+          ctx.beginPath();
+          ctx.ellipse(0, 0, this.rx, this.ry, 0, elecTheta - dir * 0.75, elecTheta, dir < 0);
+          ctx.strokeStyle = palette.c1;
+          ctx.lineWidth = 1.35;
+          ctx.stroke();
+
+          // Electron Dot
+          ctx.beginPath();
+          ctx.arc(ex, ey, 1.9, 0, Math.PI * 2);
+          ctx.fillStyle = palette.isLight ? palette.c1 : '#ffffff';
+          ctx.fill();
+
+          ctx.restore();
+        }
+
+        ctx.restore();
       }
     }
 
-    for (let i = 0; i < particleCount; i++) {
+    for (let i = 0; i < baseParticleCount; i++) {
       particles.push(new Particle());
     }
+    for (let a = 0; a < atomCount; a++) {
+      microAtoms.push(new MicroAtom(a));
+    }
 
-    let animationFrameId;
-    function animate() {
+    // Click anywhere on background to emit a subtle Quantum Particle burst (tsParticles push)
+    window.addEventListener('click', function (e) {
+      if (e.target && e.target.closest && e.target.closest('input, textarea, select')) return;
+      for (let b = 0; b < 4; b++) {
+        if (particles.length >= maxParticles) {
+          const idxToRemove = particles.findIndex(p => p.ephemeral);
+          if (idxToRemove !== -1) particles.splice(idxToRemove, 1);
+          else break;
+        }
+        const angle = (Math.PI * 2 * b) / 4 + Math.random() * 0.5;
+        const speed = 1.1 + Math.random() * 1.1;
+        particles.push(
+          new Particle(
+            e.clientX,
+            e.clientY,
+            Math.cos(angle) * speed,
+            Math.sin(angle) * speed,
+            true
+          )
+        );
+      }
+    }, { passive: true });
+
+    let animationFrameId = null;
+    const startTime = performance.now();
+
+    function renderNetwork(now) {
+      const timeSec = ((now || performance.now()) - startTime) * 0.001;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
-      const curTheme = THEMES[activeThemeIndex] || THEMES[0];
-      const strokeBase = currentMode === 'light' ? curTheme.strokeLight : curTheme.stroke;
-      const alphaMult = currentMode === 'light' ? 0.45 : 0.48;
 
+      const palette = getPaletteColors();
+      const alphaMult = palette.isLight ? 0.34 : 0.42;
+
+      // Remove expired burst particles
+      for (let k = particles.length - 1; k >= 0; k--) {
+        if (particles[k].ephemeral && particles[k].life <= 0) {
+          particles.splice(k, 1);
+        }
+      }
+
+      // Update & draw Floating Micro-Atoms
+      for (let a = 0; a < microAtoms.length; a++) {
+        microAtoms[a].update();
+        microAtoms[a].draw(timeSec, palette);
+      }
+
+      // Update, draw, and connect Constellation Particles
       for (let i = 0; i < particles.length; i++) {
-        particles[i].update();
-        particles[i].draw();
+        const p = particles[i];
+        p.update(timeSec);
+        p.draw(palette);
 
-        // Connect particle to mouse with crisp interactive line
+        const pZone = getRobotZoneFactor(p.x, p.y);
+
+        // Connect particle to mouse cursor (Grab effect)
         if (mouse.x !== null && mouse.y !== null) {
-          const dMouse = Math.hypot(particles[i].x - mouse.x, particles[i].y - mouse.y);
+          const dMouse = Math.hypot(p.x - mouse.x, p.y - mouse.y);
           if (dMouse < mouse.radius) {
-            const mAlpha = (1 - dMouse / mouse.radius) * 0.65;
-            ctx.beginPath();
-            ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(mouse.x, mouse.y);
-            ctx.strokeStyle = `${strokeBase}${mAlpha})`;
-            ctx.lineWidth = 1.0;
-            ctx.stroke();
+            const mAlpha = (1 - dMouse / mouse.radius) * (palette.isLight ? 0.5 : 0.68) * pZone;
+            if (mAlpha > 0.02) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(mouse.x, mouse.y);
+              ctx.strokeStyle = `${palette.strokeBase}${mAlpha.toFixed(3)})`;
+              ctx.lineWidth = 1.05;
+              ctx.stroke();
+            }
           }
         }
 
-        // Connect particle to other particles
+        // Connect particle to nearby Micro-Atoms
+        for (let a = 0; a < microAtoms.length; a++) {
+          const atom = microAtoms[a];
+          const aZone = getRobotZoneFactor(atom.x, atom.y);
+          if (aZone < 0.3) continue;
+          const distA = Math.hypot(p.x - atom.x, p.y - atom.y);
+          if (distA < atomConnectDist) {
+            const aAlpha = (1 - distA / atomConnectDist) * alphaMult * 1.15 * Math.min(pZone, aZone);
+            if (aAlpha > 0.02) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(atom.x, atom.y);
+              ctx.strokeStyle = `${palette.strokeBase}${aAlpha.toFixed(3)})`;
+              ctx.lineWidth = 0.85;
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Connect particle to neighboring particles
         for (let j = i + 1; j < particles.length; j++) {
-          const dx = particles[i].x - particles[j].x;
-          const dy = particles[i].y - particles[j].y;
+          const p2 = particles[j];
+          const dx = p.x - p2.x;
+          const dy = p.y - p2.y;
           const dist = Math.hypot(dx, dy);
 
           if (dist < maxDistance) {
-            const alpha = 1 - dist / maxDistance;
-            ctx.beginPath();
-            ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.strokeStyle = `${strokeBase}${alpha * alphaMult})`;
-            ctx.lineWidth = 0.95;
-            ctx.stroke();
+            const pairZone = Math.min(pZone, getRobotZoneFactor(p2.x, p2.y));
+            const alpha = (1 - dist / maxDistance) * alphaMult * Math.min(p.life, p2.life) * pairZone;
+            if (alpha > 0.02) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.strokeStyle = `${palette.strokeBase}${alpha.toFixed(3)})`;
+              ctx.lineWidth = 0.85;
+              ctx.stroke();
+            }
           }
         }
       }
+    }
 
+    function animate(now) {
+      if (!document.hidden) {
+        renderNetwork(now);
+      }
       animationFrameId = requestAnimationFrame(animate);
     }
 
-    // Stop canvas animation only if reduced motion preferred
+    // Stop continuous animation if reduced motion is preferred; draw 1 static frame instead
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (!prefersReducedMotion.matches) {
-      animate();
+      animationFrameId = requestAnimationFrame(animate);
+    } else {
+      renderNetwork(performance.now());
     }
   }
 

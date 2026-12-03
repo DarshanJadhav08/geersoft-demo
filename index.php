@@ -3,11 +3,18 @@ $pageTitle       = "GeerSoft IT Solutions — Enterprise AI, Custom Software & D
 $pageDescription = "GeerSoft IT Solutions is a premier technology company engineering high-performance websites, enterprise software, mobile apps, ERP systems, and AI automation.";
 $pageKeywords    = "GeerSoft IT Solutions, AI web development, custom software engineering, mobile apps, ERP solutions, AI automation, enterprise digital marketing, Mumbai IT company";
 $pageCanonical   = "https://geersoft.in/";
-$extraCss        = ["assets/stylesheets/ai-home.css"];
+$bodyClass       = "is-home-page";
+$extraCss        = ["assets/stylesheets/ai-home.css", "assets/stylesheets/home-animations.css"];
+$extraJs         = ["assets/javascripts/home-animations.js?v=" . time()];
 $activeNav       = "home";
 
 include "include/header.php";
 ?>
+<script>
+  if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('gs-anim-ready');
+  }
+</script>
 
   <!-- =========================================================================
        Section 2: Enterprise AI Hero Section (Seamless Background Canvas Integration)

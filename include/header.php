@@ -253,6 +253,7 @@ if (!isset($activeNav)) {
 
   <!-- AI Homepage Stylesheet with Cache Buster -->
   <link href="<?php echo $siteUrl; ?>/assets/stylesheets/ai-home.css?v=<?php echo time(); ?>" rel="stylesheet">
+  <link href="<?php echo $siteUrl; ?>/assets/stylesheets/quantum-cursor.css?v=<?php echo time(); ?>" rel="stylesheet">
 
   <!-- Page-Specific Stylesheets with Cache Buster -->
   <?php if (!empty($extraCss)): ?>
